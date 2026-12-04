@@ -95,7 +95,8 @@ jobs:
               ''|*[!0-9]*) echo "::error::$tag: couldn't read CFBundleVersion from the DMG (got '$build')"; exit 1 ;;
             esac
             echo "    build $build"
-            DMG_PATH="dist/out/Myna-$version.dmg" \
+            DMG_PATH="dist/out/Myna-$version.dmg"
+            DMG_PATH="$DMG_PATH" \
             VERSION="$version" \
             BUILD="$build" \
             DOWNLOAD_BASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag" \

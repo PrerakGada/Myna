@@ -1,0 +1,31 @@
+{
+  "name": "myna-play",
+  "version": "0.3.3",
+  "description": "Play any Claude reply aloud on Myna, in full or just its bold claims",
+  "author": { "name": "Prerak Gada" },
+  "license": "MIT",
+  "homepage": "https://github.com/PrerakGada/myna",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "model": {
+      "type": "string",
+      "title": "Model for summaries",
+      "description": "The Claude model the Summary and Chat buttons (and session names, when on) call. Haiku is the cheaper; Sonnet writes closer summaries.",
+      "default": "claude-haiku-5-5",
+      "options": ["claude-haiku-5-5", "claude-sonnet-5-5"]
+    },
+    "nameSessions": {
+      "type": "boolean",
+      "title": "Name my sessions",
+      "description": "After the first reply, one call to the model above names the session (/rename, which also titles the terminal tab) and gives it a /color of its own and an icon in front of its name, matched to that colour, once (the icon shows where colours don't, like the Claude desktop app). In the Claude desktop app the app's own title is set instead, so nothing is posted to the conversation and a question Claude left open stays open. Every 10 prompts it looks at the name again and renames only when the work moved on; a resumed session keeps its name, colour and icon. A name you type yourself stops it for that session, and gets the icon too. /myna title names a session on demand either way.",
+      "default": false
+    },
+    "costLine": {
+      "type": "string",
+      "title": "Cost of summaries",
+      "description": "Show what each Summary and Chat call would cost at Claude API rates, in its box. off hides it; /myna cost always reports.",
+      "default": "off",
+      "options": ["off", "usd", "usd+inr"]
+    }
+  }
+}

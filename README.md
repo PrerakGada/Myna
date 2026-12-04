@@ -61,6 +61,7 @@ ollama pull qwen3.5:4b
 - **Read any selection.** <kbd>⌘⌥⇧S</kbd> in any app you can copy text from: browsers, PDFs, mail, Slack, terminals.
 - **Read articles.** <kbd>⌘⌥⇧R</kbd> reads the front tab of Google Chrome, with the navigation and clutter stripped out.
 - **Claude Code replies.** When a session finishes, its reply appears in Myna's player as *New output ready*. Play reads the whole reply; parallel sessions come one at a time and wait in the menu bar, tagged by project.
+- **Myna controls in Claude Code** (optional). A row under each finished reply, inside Claude Code itself: Play, Bold claims, Summary, Chat summary, Queue, Pause, Stop, plus `/myna`. Install it from **Dashboard → Reading → Myna controls in Claude Code**; the mod's source is in [`integrations/claude/`](integrations/claude/myna-play/README.md).
 - **A floating player.** While Myna reads, a slim bar sits at the bottom of the screen. Hover to scrub, skip ten seconds, pause, or change speed up to 2× without changing pitch. Drag it anywhere.
 - **The menu bar.** Now playing, voice, speed, pending Claude replies, and your last five reads with one-click replay.
 - **Four voices.** Heart (default), Bella, Michael and Adam, all Kokoro US English. Preview them in Settings → Voice.
@@ -154,7 +155,8 @@ rm -rf ~/Library/LaunchAgents/dev.myna.daemon.plist ~/.venvs/myna-daemon ~/.venv
 ```
 
 If you connected Claude Code, also remove the `myna-cc-announce.py` entry from
-`~/.claude/settings.json`. Homebrew: `brew uninstall --cask myna && brew uninstall myna-daemon`.
+`~/.claude/settings.json`, and, if you installed Myna controls, press Remove in the Dashboard first (or run
+`claude plugin uninstall myna-play@myna && claude plugin marketplace remove myna`). Homebrew: `brew uninstall --cask myna && brew uninstall myna-daemon`.
 
 ## Develop
 

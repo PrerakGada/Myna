@@ -46,6 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private var handsFree: AutoReadController?
     private var gestureRouter: GestureRouter!
     private var gestureSettingsObserver: AnyCancellable?
+    private var updateStateObserver: AnyCancellable?
     /// Answers the Services menu. NSApp holds it too; kept here so its
     /// lifetime doesn't depend on that.
     private var servicesProvider: MynaServicesProvider?
@@ -91,6 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             .nextSentence: { TranscriptStore.shared.nextSentence() },
         ])
         menuController.start()
+        updates.start()
         registerServices()
         FileHandle.standardError.write(Data("[Myna] launch complete\n".utf8))
         log.info("Myna launched (bundle \(Bundle.main.bundleIdentifier ?? "?"))")
@@ -140,6 +142,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         }
         self.hotkeys = HotkeyManager()
         self.updates = UpdateController()
+        self.updateStateObserver = updates.$state
+            .removeDuplicates()
+            .sink { [weak self] state in
+                guard let suffix = UpdateCopy.tooltipSuffix(for: state) else { return }
+                self?.log.info("updates: \(suffix)")
+            }
         // The real feedback sender exists only in an interactive launch; it
         // touches the network only when the user presses Send.
         FeedbackLauncher.shared.sender = FeedbackClient()
@@ -164,6 +172,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         self.handsFree?.start(observing: menuController)
         bootstrapDashboard()
         bootstrapGestures()
+        // A Myna update may carry a newer Claude Code mod; one Myna installed
+        // gets it here (no command runs when nothing changed).
+        Task.detached(priority: .utility) { await ClaudeMod.refreshIfStale() }
         self.didBootstrap = true
         // First-run gate (S11):
         //   • Truly fresh install (state.json missing OR last_seen_version
@@ -307,6 +318,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         // host on bundle unload. Per AUDIT_REPORT.md Lane A 🟡 #4.
         guard didBootstrap else { return }
         menuController.stop()
+        updates.stop()
+        updateStateObserver?.cancel()
         hotkeys.disableAll()
         gestures?.stop()
         gestureSettingsObserver?.cancel()

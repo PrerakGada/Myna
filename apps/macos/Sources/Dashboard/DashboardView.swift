@@ -23,8 +23,12 @@ struct DashboardView: View {
             Rectangle()
                 .fill(DashboardDesign.separator)
                 .frame(width: 1)
-            pane
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack(spacing: 0) {
+                DashboardUpdateBanner(updates: context.updates)
+                pane
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(DashboardDesign.surface)
         .frame(
@@ -314,5 +318,47 @@ private struct TransportButton: View {
         .help(help)
         .accessibilityLabel(help)
         .onHover { isHovering = $0 }
+    }
+}
+
+/// Prominent update strip pinned to the top of the Dashboard content column
+/// whenever a beta update is available or downloaded and ready to install.
+private struct DashboardUpdateBanner: View {
+    @ObservedObject var updates: UpdateController
+
+    var body: some View {
+        if updates.state.needsAttention {
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    Image(
+                        systemName: updates.state.isReadyToInstall
+                            ? "arrow.clockwise.circle.fill"
+                            : "arrow.down.circle.fill"
+                    )
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(DashboardDesign.accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(UpdateCopy.bannerTitle(for: updates.state))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(DashboardDesign.title)
+                        Text(UpdateCopy.bannerMessage(for: updates.state))
+                            .font(DashboardDesign.captionFont)
+                            .foregroundStyle(DashboardDesign.body)
+                    }
+                    Spacer(minLength: 8)
+                    Button(UpdateCopy.actionTitle(for: updates.state)) {
+                        updates.installNow()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                }
+                .padding(.horizontal, DashboardDesign.panePadding)
+                .padding(.vertical, 10)
+                .background(DashboardDesign.accent.opacity(0.14))
+                Rectangle()
+                    .fill(DashboardDesign.accent.opacity(0.35))
+                    .frame(height: 1)
+            }
+        }
     }
 }

@@ -1,0 +1,16 @@
+{
+  "name": "myna",
+  "owner": {
+    "name": "Prerak Gada"
+  },
+  "metadata": {
+    "description": "Myna's Claude Code mod: hear any Claude reply on Myna, the free on-device voice app for macOS"
+  },
+  "plugins": [
+    {
+      "name": "myna-play",
+      "source": "./myna-play",
+      "description": "Myna controls under every Claude reply: play, bold, summary, chat, queue, pause, stop"
+    }
+  ]
+}

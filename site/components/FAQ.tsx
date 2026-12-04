@@ -39,7 +39,7 @@ const ITEMS: Item[] = [
   },
   {
     q: "How does the Claude Code part work?",
-    a: <>Setup adds a small Stop hook to Claude Code. When a session finishes, its reply appears in Myna&rsquo;s floating player as <em>New output ready</em>, with Play and Dismiss. Play reads the whole reply in your voice. If several sessions finish together, their replies come one at a time, so nothing talks over anything else, and the menu bar lists the ones waiting, tagged by project.</>,
+    a: <>Setup adds a small Stop hook to Claude Code. When a session finishes, its reply appears in Myna&rsquo;s floating player as <em>New output ready</em>, with Play and Dismiss. Play reads the whole reply in your voice. If several sessions finish together, their replies come one at a time, so nothing talks over anything else, and the menu bar lists the ones waiting, tagged by project. Optionally, the Dashboard (Reading) can also install <em>Myna controls</em>: a row of Play, Bold, Summary, Queue, Pause and Stop under each reply inside Claude Code itself.</>,
   },
   {
     q: "Can it summarize instead of reading everything?",
@@ -66,7 +66,7 @@ rm -rf ~/Library/LaunchAgents/dev.myna.daemon.plist \\
   ~/.venvs/myna-daemon ~/.venvs/mlx-audio \\
   ~/Library/Application\\ Support/Myna ~/.config/myna \\
   ~/.cache/huggingface/hub/models--prince-canuma--Kokoro-82M`}</pre>
-      <span className="block mt-3">If you connected Claude Code, also delete the <Code>myna-cc-announce.py</Code> entry from <Code>~/.claude/settings.json</Code>. Installed with Homebrew? <Code>brew uninstall --cask myna</Code> and <Code>brew uninstall myna-daemon</Code>.</span>
+      <span className="block mt-3">If you connected Claude Code, also delete the <Code>myna-cc-announce.py</Code> entry from <Code>~/.claude/settings.json</Code>, and press Remove on Myna controls in the Dashboard if you installed them. Installed with Homebrew? <Code>brew uninstall --cask myna</Code> and <Code>brew uninstall myna-daemon</Code>.</span>
     </>,
   },
 ];

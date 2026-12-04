@@ -156,50 +156,105 @@ private struct FooterIconLabel: View {
     }
 }
 
-/// "Check for Updates" footer button. Disables itself while Sparkle is
-/// busy — matches what the old menu's CheckForUpdatesMenuItem did.
+/// "Check for Updates" footer button. Highlights itself with an accent dot
+/// and one-click action whenever an update is available or ready to install.
 private struct CheckForUpdatesIconButton: View {
     @ObservedObject var updates: UpdateController
 
     @State private var isHovering = false
     @State private var isPressed = false
 
+    private var needsAttention: Bool { updates.state.needsAttention }
+    private var isInteractive: Bool { needsAttention || updates.canCheckForUpdates }
+
     var body: some View {
-        FooterIconLabel(
-            systemImage: "square.and.arrow.down",
-            label: "Updates",
-            isEnabled: updates.canCheckForUpdates,
-            isHovering: isHovering
-        )
+        VStack(spacing: 2) {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: iconName)
+                    .font(.system(size: FooterMetrics.iconSize, weight: .medium))
+                    .foregroundStyle(iconColor)
+                if needsAttention {
+                    Circle()
+                        .fill(PopoverDesign.accent)
+                        .frame(width: 6, height: 6)
+                        .offset(x: 4, y: -2)
+                }
+            }
+            Text(UpdateCopy.compactActionTitle(for: updates.state))
+                .font(FooterMetrics.labelFont)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(labelColor)
+        }
+        .padding(.horizontal, 2)
         .frame(maxWidth: .infinity)
         .frame(height: FooterMetrics.buttonHeight)
         .background(
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .fill(fillColor)
         )
-        .help("Check for Updates…")
-        .accessibilityLabel("Check for Updates")
+        .overlay(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .strokeBorder(
+                    needsAttention ? PopoverDesign.accent.opacity(0.45) : Color.clear,
+                    lineWidth: 1
+                )
+        )
+        .help(helpText)
+        .accessibilityLabel(helpText)
         .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         .onHover { hovering in
-            guard updates.canCheckForUpdates else { return }
+            guard isInteractive else { return }
             isHovering = hovering
         }
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { _ in
-                    if updates.canCheckForUpdates { isPressed = true }
+                    if isInteractive { isPressed = true }
                 }
                 .onEnded { _ in
-                    if isPressed && updates.canCheckForUpdates {
-                        updates.checkForUpdates()
+                    if isPressed && isInteractive {
+                        if needsAttention {
+                            updates.installNow()
+                        } else {
+                            updates.checkForUpdates()
+                        }
                     }
                     isPressed = false
                 }
         )
     }
 
+    private var iconName: String {
+        if updates.state.isReadyToInstall { return "arrow.clockwise.circle.fill" }
+        if needsAttention { return "arrow.down.circle.fill" }
+        return "square.and.arrow.down"
+    }
+
+    private var iconColor: Color {
+        if needsAttention { return PopoverDesign.accent }
+        return PopoverDesign.bodyColor.opacity(isInteractive ? (isHovering ? 1.0 : 0.7) : 0.3)
+    }
+
+    private var labelColor: Color {
+        if needsAttention { return PopoverDesign.accent }
+        return PopoverDesign.secondaryColor.opacity(isInteractive ? (isHovering ? 1.0 : 0.85) : 0.3)
+    }
+
+    private var helpText: String {
+        if needsAttention {
+            return "\(UpdateCopy.actionTitle(for: updates.state)) — \(UpdateCopy.bannerTitle(for: updates.state))"
+        }
+        return "Check for Updates…"
+    }
+
     private var fillColor: Color {
-        if !updates.canCheckForUpdates { return Color.clear }
+        if !isInteractive { return Color.clear }
+        if needsAttention {
+            if isPressed { return PopoverDesign.accent.opacity(0.28) }
+            if isHovering { return PopoverDesign.accent.opacity(0.22) }
+            return PopoverDesign.accent.opacity(0.14)
+        }
         if isPressed { return PopoverDesign.pressedFill }
         if isHovering { return PopoverDesign.hoverFill }
         return Color.clear

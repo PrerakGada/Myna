@@ -292,6 +292,10 @@ test-daemon *ARGS:
     cd {{repo}} && uv run --quiet --with pytest --with pytest-asyncio \
       --with-editable ./daemon pytest daemon/tests -q "$@"
 
+# The Claude Code mod's tests (Myna controls), run by Claude Code itself
+test-mod:
+    claude plugin test {{repo}}/integrations/claude/myna-play
+
 # dist/ release-script smoke tests
 test-dist:
     bash {{repo}}/dist/tests/test_scripts.sh

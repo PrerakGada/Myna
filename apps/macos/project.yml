@@ -81,6 +81,11 @@ targets:
         SUPublicEDKey: "lEoEYOBRVnzZC9bysaAYSRpEuXSDmd/FagSmzv2ozHg="
         SUEnableAutomaticChecks: YES
         SUEnableInstallerLauncherService: YES
+        SUAutomaticallyUpdate: YES
+        SUAllowsAutomaticUpdates: YES
+        SUScheduledCheckInterval: 3600
+        SUVerifyUpdateBeforeExtraction: YES
+        SUEnableSystemProfiling: NO
     entitlements:
       path: Resources/Myna.entitlements
       properties:
@@ -92,8 +97,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.myna.app
-        MARKETING_VERSION: "0.6.0"
-        CURRENT_PROJECT_VERSION: "21"
+        MARKETING_VERSION: "0.7.0"
+        CURRENT_PROJECT_VERSION: "22"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         COMBINE_HIDPI_IMAGES: YES
     dependencies:

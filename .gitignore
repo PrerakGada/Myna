@@ -58,6 +58,7 @@ HANDOFF.md
 
 # Installer payload staged into the app at build time by dist/stage-setup.sh
 apps/macos/Resources/setup/daemon/
+apps/macos/Resources/setup/claude-mod/
 apps/macos/Resources/setup/myna-cc-announce.py
 
 # Karaoke sidecar build artifacts (ad-hoc dev builds — release flow uses dist/build.sh)

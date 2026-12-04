@@ -1,10 +1,10 @@
-// AdvancedTab.swift — log level picker, "Open Logs Folder" button, Feedback,
-// "Clear Cache" button, "Reset All Settings".
+// AdvancedTab.swift — updates, floating pill, logging, feedback, cache, and reset.
 import AppKit
 import SwiftUI
 
 public struct AdvancedTab: View {
     @ObservedObject var viewModel: SettingsViewModel
+    let updates: UpdateController?
     @State private var resetConfirming = false
     @State private var lastAction: String?
 
@@ -15,12 +15,16 @@ public struct AdvancedTab: View {
     // dependency on SettingsViewModel from FloatingPill.
     @AppStorage("dev.myna.app.showFloatingPill") private var showFloatingPill: Bool = true
 
-    public init(viewModel: SettingsViewModel) {
+    public init(viewModel: SettingsViewModel, updates: UpdateController? = nil) {
         self.viewModel = viewModel
+        self.updates = updates
     }
 
     public var body: some View {
         Form {
+            if let updates {
+                UpdatesSettingsSection(updates: updates)
+            }
             Section("Floating pill") {
                 Toggle("Show floating pill while speaking", isOn: $showFloatingPill)
                 Toggle("Keep floating pill always visible", isOn: $viewModel.pillAlwaysVisible)
@@ -75,7 +79,49 @@ public struct AdvancedTab: View {
                 }
             }
         }
-        .padding()
-        .frame(width: 460, height: 400)
+        .formStyle(.grouped)
+        .frame(width: 520, height: 400)
+    }
+}
+
+private struct UpdatesSettingsSection: View {
+    @ObservedObject var updates: UpdateController
+
+    var body: some View {
+        Section("Updates") {
+            if updates.state.needsAttention {
+                HStack(spacing: 10) {
+                    Image(
+                        systemName: updates.state.isReadyToInstall
+                            ? "arrow.clockwise.circle.fill"
+                            : "arrow.down.circle.fill"
+                    )
+                    .foregroundStyle(Color.accentColor)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(UpdateCopy.bannerTitle(for: updates.state))
+                            .fontWeight(.semibold)
+                        Text(UpdateCopy.bannerMessage(for: updates.state))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button(UpdateCopy.actionTitle(for: updates.state)) {
+                        updates.installNow()
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+            LabeledContent("Version", value: updates.currentVersionDescription)
+            LabeledContent("Last checked", value: UpdateCopy.lastCheckText(for: updates.lastUpdateCheckDate))
+            HStack {
+                Button("Check for Updates") {
+                    updates.checkForUpdates()
+                }
+                .disabled(!updates.canCheckForUpdates)
+            }
+            Toggle("Check for updates automatically", isOn: $updates.automaticallyChecksForUpdates)
+            Toggle("Download updates in the background", isOn: $updates.automaticallyDownloadsUpdates)
+                .disabled(!updates.automaticallyChecksForUpdates)
+        }
     }
 }

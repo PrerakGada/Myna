@@ -204,6 +204,8 @@ struct ReadingPane: View {
                     }
                 }
 
+                ClaudeModCard()
+
                 ClaudeHandsFreeCard()
 
                 DashCard {

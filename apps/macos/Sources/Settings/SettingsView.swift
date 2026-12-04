@@ -6,11 +6,18 @@ public struct SettingsView: View {
     let client: DaemonClient
     /// Optional sink the Voice tab uses to duck during preview (S09).
     weak var audioSink: (any AudioDuckable)?
+    let updates: UpdateController?
 
-    public init(viewModel: SettingsViewModel, client: DaemonClient, audioSink: (any AudioDuckable)? = nil) {
+    public init(
+        viewModel: SettingsViewModel,
+        client: DaemonClient,
+        audioSink: (any AudioDuckable)? = nil,
+        updates: UpdateController? = nil
+    ) {
         self.viewModel = viewModel
         self.client = client
         self.audioSink = audioSink
+        self.updates = updates
     }
 
     public var body: some View {
@@ -27,7 +34,7 @@ public struct SettingsView: View {
                 .tabItem { Label("Gestures", systemImage: "hand.tap") }
             DaemonTab(viewModel: viewModel, client: client)
                 .tabItem { Label("Daemon", systemImage: "server.rack") }
-            AdvancedTab(viewModel: viewModel)
+            AdvancedTab(viewModel: viewModel, updates: updates)
                 .tabItem { Label("Advanced", systemImage: "slider.horizontal.3") }
         }
         // Frame sized for the largest tab (Wardrobe with rows + add button).

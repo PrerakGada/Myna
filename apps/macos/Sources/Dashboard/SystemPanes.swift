@@ -194,7 +194,8 @@ struct AccountPane: View {
                 NetworkRow(
                     systemImage: "arrow.down.circle",
                     title: "Update checks",
-                    detail: "Sparkle asks GitHub for the appcast. No identifiers, no usage data.",
+                    detail: "Sparkle checks GitHub hourly for new releases and, when enabled, "
+                        + "downloads updates in the background. No identifiers, no usage data.",
                     tint: DashboardDesign.info)
                 NetworkRow(
                     systemImage: "exclamationmark.bubble",
@@ -211,15 +212,49 @@ struct AccountPane: View {
     private var aboutCard: some View {
         DashCard {
             VStack(alignment: .leading, spacing: 0) {
-                DashSectionTitle("About")
+                DashSectionTitle("About & Updates")
                     .padding(.bottom, 8)
+                if updates.state.needsAttention {
+                    updateNoticeRow
+                    DashDivider()
+                }
                 DashRow("Version") {
-                    Text(Self.versionString).foregroundStyle(DashboardDesign.body)
+                    Text(updates.currentVersionDescription).foregroundStyle(DashboardDesign.body)
                 }
                 DashDivider()
-                DashRow("Updates") {
-                    Button("Check now") { updates.checkForUpdates() }
-                        .disabled(!updates.canCheckForUpdates)
+                DashRow(
+                    "Updates",
+                    help: "Last checked: \(UpdateCopy.lastCheckText(for: updates.lastUpdateCheckDate))"
+                ) {
+                    HStack(spacing: 8) {
+                        if updates.state.needsAttention {
+                            Button(UpdateCopy.actionTitle(for: updates.state)) {
+                                updates.installNow()
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+                        Button("Check for Updates") { updates.checkForUpdates() }
+                            .disabled(!updates.canCheckForUpdates)
+                    }
+                }
+                DashDivider()
+                DashRow(
+                    "Check for updates automatically",
+                    help: "Checks hourly for new beta updates."
+                ) {
+                    Toggle("", isOn: $updates.automaticallyChecksForUpdates)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+                DashDivider()
+                DashRow(
+                    "Download updates in the background",
+                    help: "Downloads updates quietly and installs them when you restart Myna."
+                ) {
+                    Toggle("", isOn: $updates.automaticallyDownloadsUpdates)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .disabled(!updates.automaticallyChecksForUpdates)
                 }
                 DashDivider()
                 DashRow("Website") {
@@ -245,6 +280,41 @@ struct AccountPane: View {
                 }
             }
         }
+    }
+
+    private var updateNoticeRow: some View {
+        HStack(spacing: 12) {
+            Image(
+                systemName: updates.state.isReadyToInstall
+                    ? "arrow.clockwise.circle.fill"
+                    : "arrow.down.circle.fill"
+            )
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(DashboardDesign.accent)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(UpdateCopy.bannerTitle(for: updates.state))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(DashboardDesign.title)
+                Text(UpdateCopy.bannerMessage(for: updates.state))
+                    .font(DashboardDesign.captionFont)
+                    .foregroundStyle(DashboardDesign.secondary)
+            }
+            Spacer(minLength: 8)
+            Button(UpdateCopy.actionTitle(for: updates.state)) {
+                updates.installNow()
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(DashboardDesign.accent.opacity(0.14))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(DashboardDesign.accent.opacity(0.35), lineWidth: 1)
+        )
+        .padding(.bottom, 10)
     }
 
     // MARK: helpers

@@ -68,7 +68,7 @@ private struct RootMenuBarLabel: View {
     var body: some View {
         Group {
             if appDelegate.didBootstrap, let controller = appDelegate.menuController {
-                BootedLabel(controller: controller)
+                BootedLabel(controller: controller, updates: controller.updates)
             } else {
                 BirdIcon.image
             }
@@ -101,11 +101,16 @@ private struct RootMenuBarLabel: View {
 
 private struct BootedLabel: View {
     @ObservedObject var controller: MenuBarController
+    @ObservedObject var updates: UpdateController
+
     var body: some View {
         BirdIconView(
             state: controller.iconState,
-            suppressAnimation: PowerMonitor.shared.shouldSuppressAnimation
+            suppressAnimation: PowerMonitor.shared.shouldSuppressAnimation,
+            hasUpdateBadge: updates.state.needsAttention,
+            updateTooltip: UpdateCopy.tooltipSuffix(for: updates.state)
         )
+        .help(UpdateCopy.menuBarTooltip(for: updates.state))
     }
 }
 
@@ -168,7 +173,12 @@ private struct RootSettingsView: View {
         let viewModel = appDelegate.settings
         let client = appDelegate.client
         if isReady, let viewModel, let client {
-            SettingsView(viewModel: viewModel, client: client, audioSink: appDelegate.player)
+            SettingsView(
+                viewModel: viewModel,
+                client: client,
+                audioSink: appDelegate.player,
+                updates: appDelegate.updates
+            )
         } else {
             Text("Settings unavailable in this context.").padding()
         }

@@ -38,6 +38,7 @@ import SwiftUI
 public struct MenuBarView: View {
     @ObservedObject var controller: MenuBarController
     @ObservedObject var player: AudioPlayer
+    @ObservedObject var updates: UpdateController
     @ObservedObject var toastCenter: LangMismatchToastCenter = .shared
     @ObservedObject var readQueue: ReadQueue = .shared
 
@@ -59,6 +60,7 @@ public struct MenuBarView: View {
     public init(controller: MenuBarController) {
         self.controller = controller
         self.player = controller.player
+        self.updates = controller.updates
         _voicePreview = StateObject(
             wrappedValue: VoicePreviewService(client: controller.client, sink: controller.player)
         )
@@ -73,6 +75,11 @@ public struct MenuBarView: View {
             ScrollView(.vertical, showsIndicators: true) {
                 VStack(alignment: .leading, spacing: PopoverDesign.sectionSpacing) {
                     PopoverHeader(iconState: controller.iconState)
+                    if updates.state.needsAttention {
+                        PopoverUpdateBanner(state: updates.state) {
+                            updates.installNow()
+                        }
+                    }
                     if model.engineWarning {
                         EngineWarningStrip(onRestart: controller.restartDaemon)
                     }
@@ -129,12 +136,9 @@ public struct MenuBarView: View {
         return min(PopoverDesign.popoverHeight, max(320, usable - 24))
     }
 
-    /// Open the public changelog / release notes on the website. The
-    /// in-app "What's New" window is reserved for the auto-shown upgrade
-    /// dialog; the footer button points at the site instead.
+    /// Open the bundled in-app "What's New" release notes window.
     static func openWhatsNew() {
-        guard let url = URL(string: "https://myna.prerakgada.in") else { return }
-        NSWorkspace.shared.open(url)
+        _ = WhatsNewLauncher.shared.show()
     }
 
     // MARK: - lang-mismatch chip
